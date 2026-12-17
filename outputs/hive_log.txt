@@ -1,0 +1,174 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/09 07:59:45 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+26/12/09 07:59:45 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/09 07:59:46 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+################ 01_create_tables.hql ################
+
+--- [1] CREATE DATABASE IF NOT EXISTS bank_db
+
+--- [2] USE bank_db
+
+--- [3] DROP TABLE IF EXISTS bank_raw
+
+--- [4] CREATE EXTERNAL TABLE bank_raw ( age STRING, job STRING, marital STRING, education STRING,...
+
+--- [5] DROP TABLE IF EXISTS bank_curated
+
+--- [6] CREATE TABLE bank_curated ( age INT, job STRING, marital STRING, education STRING, `defaul...
+
+--- [7] INSERT OVERWRITE TABLE bank_curated PARTITION (`month`) SELECT CAST(age AS INT), job, mari...
+
+################ 02_analysis_queries.hql ################
+
+--- [1] USE bank_db
+
+--- [2] SELECT COUNT(*) AS customers, SUM(subscribed) AS subscribers, ROUND(100 * AVG(subscribed),...
++---------+-----------+------------+
+|customers|subscribers|sub_rate_pct|
++---------+-----------+------------+
+|4521     |521        |11.52       |
++---------+-----------+------------+
+
+
+--- [3] SELECT job, COUNT(*) AS customers, ROUND(100 * AVG(subscribed), 2) AS sub_rate_pct, ROUND(...
++-------------+---------+------------+-----------+
+|job          |customers|sub_rate_pct|avg_balance|
++-------------+---------+------------+-----------+
+|retired      |230      |23.48       |2319.0     |
+|management   |969      |13.52       |1767.0     |
+|housemaid    |112      |12.5        |2084.0     |
+|admin.       |478      |12.13       |1227.0     |
+|self-employed|183      |10.93       |1392.0     |
+|technician   |768      |10.81       |1331.0     |
+|unemployed   |128      |10.16       |1089.0     |
+|services     |417      |9.11        |1104.0     |
+|entrepreneur |168      |8.93        |1645.0     |
+|blue-collar  |946      |7.29        |1085.0     |
++-------------+---------+------------+-----------+
+
+
+--- [4] SELECT contact, COUNT(*) AS customers, ROUND(100 * AVG(subscribed), 2) AS sub_rate_pct FRO...
++---------+---------+------------+
+|contact  |customers|sub_rate_pct|
++---------+---------+------------+
+|telephone|49       |8.16        |
+|unknown  |820      |3.9         |
+|cellular |529      |10.78       |
++---------+---------+------------+
+
+
+--- [5] WITH seg AS ( SELECT subscribed, CASE WHEN age < 30 THEN '1. <30' WHEN age < 40 THEN '2. 3...
++--------+--------+---------+------------+
+|age_band|debt    |customers|sub_rate_pct|
++--------+--------+---------+------------+
+|1. <30  |has debt|305      |9.51        |
+|1. <30  |no debt |177      |25.42       |
+|2. 30-39|has debt|1237     |8.33        |
+|2. 30-39|no debt |571      |14.36       |
+|3. 40-49|has debt|791      |8.72        |
+|3. 40-49|no debt |412      |13.11       |
+|4. 50-59|has debt|479      |6.05        |
+|4. 50-59|no debt |375      |14.67       |
+|5. 60+  |has debt|32       |25.0        |
+|5. 60+  |no debt |142      |33.1        |
++--------+--------+---------+------------+
+
+
+--- [6] SELECT education, job, ROUND(AVG(balance), 0) AS avg_balance, RANK() OVER (PARTITION BY ed...
++---------+-------------+-----------+-----------------+
+|education|job          |avg_balance|rank_in_education|
++---------+-------------+-----------+-----------------+
+|primary  |retired      |2745.0     |1                |
+|primary  |management   |2685.0     |2                |
+|primary  |technician   |2593.0     |3                |
+|primary  |housemaid    |1807.0     |4                |
+|primary  |student      |1788.0     |5                |
+|primary  |self-employed|1472.0     |6                |
+|primary  |services     |1107.0     |7                |
+|primary  |blue-collar  |1072.0     |8                |
+|primary  |unemployed   |873.0      |9                |
+|primary  |admin.       |391.0      |10               |
+|primary  |entrepreneur |384.0      |11               |
+|primary  |unknown      |360.0      |12               |
+|secondary|retired      |2089.0     |1                |
+|secondary|housemaid    |2012.0     |2                |
+|secondary|student      |1610.0     |3                |
+|secondary|entrepreneur |1276.0     |4                |
+|secondary|admin.       |1270.0     |5                |
+|secondary|management   |1250.0     |6                |
+|secondary|unknown      |1229.0     |7                |
+|secondary|self-employed|1165.0     |8                |
+|secondary|technician   |1154.0     |9                |
+|secondary|blue-collar  |1069.0     |10               |
+|secondary|unemployed   |1025.0     |11               |
+|secondary|services     |999.0      |12               |
+|tertiary |entrepreneur |2586.0     |1                |
+|tertiary |unknown      |2498.0     |2                |
+|tertiary |retired      |2477.0     |3                |
+|tertiary |housemaid    |2393.0     |4                |
+|tertiary |blue-collar  |2386.0     |5                |
+|tertiary |services     |1895.0     |6                |
++---------+-------------+-----------+-----------------+
+only showing top 30 rows
+
+--- [7] SELECT decile, MIN(balance) AS min_bal, MAX(balance) AS max_bal, ROUND(100 * AVG(subscribe...
++------+-------+-------+------------+
+|decile|min_bal|max_bal|sub_rate_pct|
++------+-------+-------+------------+
+|1     |-3313  |0      |7.73        |
+|2     |0      |23     |9.96        |
+|3     |23     |128    |7.74        |
+|4     |130    |263    |10.4        |
+|5     |263    |444    |8.41        |
+|6     |445    |725    |13.94       |
+|7     |725    |1147   |12.17       |
+|8     |1147   |1957   |13.05       |
+|9     |1959   |3913   |19.03       |
+|10    |3921   |71188  |12.83       |
++------+-------+-------+------------+
+
+
+--- [8] SELECT poutcome, COUNT(*) AS customers, SUM(subscribed) AS subscribers, ROUND(100 * AVG(su...
++--------+---------+-----------+------------+
+|poutcome|customers|subscribers|sub_rate_pct|
++--------+---------+-----------+------------+
+|success |129      |83         |64.34       |
+|other   |197      |38         |19.29       |
+|failure |490      |63         |12.86       |
+|unknown |3705     |337        |9.1         |
++--------+---------+-----------+------------+
+
+
+--- [9] EXPLAIN SELECT COUNT(*) FROM bank_curated WHERE `month` = 'may' AND subscribed = 1
+== Physical Plan ==
+AdaptiveSparkPlan isFinalPlan=false
++- HashAggregate(keys=[], functions=[count(1)])
+   +- Exchange SinglePartition, ENSURE_REQUIREMENTS, [plan_id=611]
+      +- HashAggregate(keys=[], functions=[partial_count(1)])
+         +- Project
+            +- Filter (isnotnull(subscribed#528) AND (subscribed#528 = 1))
+               +- FileScan parquet spark_catalog.bank_db.bank_curated[subscribed#528,month#529] Batched: true, DataFilters: [isnotnull(subscribed#528), (subscribed#528 = 1)], Format: Parquet, Location: InMemoryFileIndex(1 paths)[file:/home/claude/bank_project/outputs/hive_runtime/warehouse/bank_db...., PartitionFilters: [isnotnull(month#529), (month#529 = may)], PushedFilters: [IsNotNull(subscribed), EqualTo(subscribed,1)], ReadSchema: struct<subscribed:tinyint>
+
+
++---------+
+|partition|
++---------+
+|month=apr|
+|month=aug|
+|month=dec|
+|month=feb|
+|month=jan|
+|month=jul|
+|month=jun|
+|month=mar|
+|month=may|
+|month=nov|
+|month=oct|
+|month=sep|
++---------+
+

@@ -1,0 +1,231 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/07 15:07:30 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+26/12/07 15:07:30 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/07 15:07:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+=== 1. SHAPE ===
+rows=4521, columns=17
+root
+ |-- age: integer (nullable = true)
+ |-- job: string (nullable = true)
+ |-- marital: string (nullable = true)
+ |-- education: string (nullable = true)
+ |-- default: string (nullable = true)
+ |-- balance: integer (nullable = true)
+ |-- housing: string (nullable = true)
+ |-- loan: string (nullable = true)
+ |-- contact: string (nullable = true)
+ |-- day: integer (nullable = true)
+ |-- month: string (nullable = true)
+ |-- duration: integer (nullable = true)
+ |-- campaign: integer (nullable = true)
+ |-- pdays: integer (nullable = true)
+ |-- previous: integer (nullable = true)
+ |-- poutcome: string (nullable = true)
+ |-- y: string (nullable = true)
+
+=== 2. DATA QUALITY ===
+Null counts per column:
++---+---+-------+---------+-------+-------+-------+----+-------+---+-----+--------+--------+-----+--------+--------+---+
+|age|job|marital|education|default|balance|housing|loan|contact|day|month|duration|campaign|pdays|previous|poutcome|y  |
++---+---+-------+---------+-------+-------+-------+----+-------+---+-----+--------+--------+-----+--------+--------+---+
+|0  |0  |0      |0        |0      |0      |0      |0   |0      |0  |0    |0       |0       |0    |0       |0       |0  |
++---+---+-------+---------+-------+-------+-------+----+-------+---+-----+--------+--------+-----+--------+--------+---+
+
+Hidden missing values ('unknown' strings):
++---+-------+---------+-------+-------+----+-------+-----+--------+
+|job|marital|education|default|housing|loan|contact|month|poutcome|
++---+-------+---------+-------+-------+----+-------+-----+--------+
+|38 |0      |187      |0      |0      |0   |1324   |0    |3705    |
++---+-------+---------+-------+-------+----+-------+-----+--------+
+
+Duplicate rows: 0
+=== 3. NUMERIC SUMMARY ===
++-------+------------------+------------------+------------------+------------------+------------------+------------------+------------------+
+|summary|               age|           balance|               day|          duration|          campaign|             pdays|          previous|
++-------+------------------+------------------+------------------+------------------+------------------+------------------+------------------+
+|  count|              4521|              4521|              4521|              4521|              4521|              4521|              4521|
+|   mean| 41.17009511170095|1422.6578190665782|15.915284229152842|263.96129174961294| 2.793629727936297|39.766644547666445|0.5425790754257908|
+| stddev|10.576210958711263|3009.6381424673395| 8.247667327229934|259.85663262468216|3.1098066601885823|100.12112444301656|1.6935623506071211|
+|    min|                19|             -3313|                 1|                 4|                 1|                -1|                 0|
+|    25%|                33|                69|                 9|               104|                 1|                -1|                 0|
+|    50%|                39|               444|                16|               185|                 2|                -1|                 0|
+|    75%|                49|              1480|                21|               329|                 3|                -1|                 0|
+|    max|                87|             71188|                31|              3025|                50|               871|                25|
++-------+------------------+------------------+------------------+------------------+------------------+------------------+------------------+
+
++--------+------------+--------+-------------+-------------+----------+-------------+
+|skew_age|skew_balance|skew_day|skew_duration|skew_campaign|skew_pdays|skew_previous|
++--------+------------+--------+-------------+-------------+----------+-------------+
+|     0.7|        6.59|    0.09|         2.77|         4.74|      2.72|         5.87|
++--------+------------+--------+-------------+-------------+----------+-------------+
+
+=== 4. TARGET (y = subscribed to term deposit) ===
++---+-----+-----+
+|  y|count|  pct|
++---+-----+-----+
+| no| 4000|88.48|
+|yes|  521|11.52|
++---+-----+-----+
+
+=== 5. SUBSCRIPTION RATE BY CATEGORY ===
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- job
++-------------+---------+------------+
+|job          |customers|sub_rate_pct|
++-------------+---------+------------+
+|retired      |230      |23.48       |
+|student      |84       |22.62       |
+|unknown      |38       |18.42       |
+|management   |969      |13.52       |
+|housemaid    |112      |12.5        |
+|admin.       |478      |12.13       |
+|self-employed|183      |10.93       |
+|technician   |768      |10.81       |
+|unemployed   |128      |10.16       |
+|services     |417      |9.11        |
+|entrepreneur |168      |8.93        |
+|blue-collar  |946      |7.29        |
++-------------+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- marital
++--------+---------+------------+
+|marital |customers|sub_rate_pct|
++--------+---------+------------+
+|divorced|528      |14.58       |
+|single  |1196     |13.96       |
+|married |2797     |9.9         |
++--------+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- education
++---------+---------+------------+
+|education|customers|sub_rate_pct|
++---------+---------+------------+
+|tertiary |1350     |14.3        |
+|secondary|2306     |10.62       |
+|unknown  |187      |10.16       |
+|primary  |678      |9.44        |
++---------+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- default
++-------+---------+------------+
+|default|customers|sub_rate_pct|
++-------+---------+------------+
+|yes    |76       |11.84       |
+|no     |4445     |11.52       |
++-------+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- housing
++-------+---------+------------+
+|housing|customers|sub_rate_pct|
++-------+---------+------------+
+|no     |1962     |15.34       |
+|yes    |2559     |8.6         |
++-------+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- loan
++----+---------+------------+
+|loan|customers|sub_rate_pct|
++----+---------+------------+
+|no  |3830     |12.48       |
+|yes |691      |6.22        |
++----+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- contact
++---------+---------+------------+
+|contact  |customers|sub_rate_pct|
++---------+---------+------------+
+|telephone|301      |14.62       |
+|cellular |2896     |14.36       |
+|unknown  |1324     |4.61        |
++---------+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- month
++-----+---------+------------+
+|month|customers|sub_rate_pct|
++-----+---------+------------+
+|oct  |80       |46.25       |
+|dec  |20       |45.0        |
+|mar  |49       |42.86       |
+|sep  |52       |32.69       |
+|apr  |293      |19.11       |
+|feb  |222      |17.12       |
+|aug  |633      |12.48       |
+|jan  |148      |10.81       |
+|jun  |531      |10.36       |
+|nov  |389      |10.03       |
+|jul  |706      |8.64        |
+|may  |1398     |6.65        |
++-----+---------+------------+
+
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+-- poutcome
++--------+---------+------------+
+|poutcome|customers|sub_rate_pct|
++--------+---------+------------+
+|success |129      |64.34       |
+|other   |197      |19.29       |
+|failure |490      |12.86       |
+|unknown |3705     |9.1         |
++--------+---------+------------+
+
+=== 6. OUTLIERS (IQR rule, computed with approxQuantile) ===
++--------+-----------+-----------+----------+-----+
+| feature|lower_fence|upper_fence|n_outliers|  pct|
++--------+-----------+-----------+----------+-----+
+|     age|        9.0|       73.0|        38| 0.84|
+| balance|    -2041.5|     3586.5|       507|11.21|
+|duration|     -233.5|      666.5|       330|  7.3|
+|campaign|       -2.0|        6.0|       318| 7.03|
+|previous|        0.0|        0.0|       816|18.05|
++--------+-----------+-----------+----------+-----+
+
+=== 7. pdays = -1 SENTINEL ===
++--------------------+---------+------------+
+|                 grp|customers|sub_rate_pct|
++--------------------+---------+------------+
+|    contacted before|      816|       22.55|
+|never contacted b...|     3705|         9.1|
++--------------------+---------+------------+
+
+=== 8. CORRELATION WITH TARGET (point-biserial via Pearson on 0/1) ===
++--------+-----------+
+| feature|corr_with_y|
++--------+-----------+
+|duration|      0.401|
+|previous|      0.117|
+|   pdays|      0.104|
+|campaign|     -0.061|
+|     age|      0.045|
+| balance|      0.018|
+|     day|     -0.011|
++--------+-----------+
+
+=== 9. CALL DURATION vs OUTCOME ===
++---+--------------+-----------------+
+|  y|avg_duration_s|median_duration_s|
++---+--------------+-----------------+
+| no|         226.3|              167|
+|yes|         552.7|              442|
++---+--------------+-----------------+
+
+=== 10. SAVING PLOTS ===
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+/usr/local/lib/python3.12/dist-packages/pyspark/sql/pandas/conversion.py:374: UserWarning: toPandas attempted Arrow optimization because 'spark.sql.execution.arrow.pyspark.enabled' is set to true; however, failed by the reason below:
+Saved plots + tables to outputs/eda/

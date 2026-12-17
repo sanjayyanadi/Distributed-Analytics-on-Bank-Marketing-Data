@@ -1,0 +1,45 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/09 07:56:48 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+26/12/09 07:56:48 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/09 07:56:48 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+Rows: 904,200   Parquet: 6.4 MB   CSV: 74.2 MB
+
+A. Number of partitions (group-by on ~900k rows, data already in memory)
+  repartition(1)                                      0.80s   (runs: 0.80, 0.68, 0.81)
+  repartition(2)                                      1.14s   (runs: 1.14, 1.14, 1.06)
+  repartition(4)                                      1.08s   (runs: 1.17, 1.08, 1.03)
+  repartition(8)                                      1.15s   (runs: 1.23, 1.15, 1.14)
+  repartition(32)                                     1.44s   (runs: 1.43, 1.70, 1.44)
+  repartition(200)                                    2.80s   (runs: 3.06, 2.80, 2.69)
+
+B. spark.sql.shuffle.partitions
+  shuffle.partitions=200 (AQE off)                    0.97s   (runs: 1.15, 0.97, 0.97)
+  shuffle.partitions=8 (AQE off)                      0.34s   (runs: 0.36, 0.33, 0.34)
+  shuffle.partitions=4 (AQE off)                      0.27s   (runs: 0.26, 0.28, 0.27)
+  shuffle.partitions=200 (AQE ON)                     0.39s   (runs: 0.42, 0.37, 0.39)
+
+C. cache() vs recompute: 5 different queries on the same derived dataset
+  no cache (re-read + re-derive each query)           1.47s   (runs: 1.32, 1.47, 1.51)
+  cache()                                             1.00s   (runs: 1.14, 0.95, 1.00)
+
+D. Join: broadcast vs sort-merge (900k rows x 12-row job lookup)
+  sort-merge join (broadcast disabled)                0.88s   (runs: 1.22, 0.88, 0.71)
+  broadcast hash join                                 0.40s   (runs: 0.57, 0.38, 0.40)
+
+E. File format (read + aggregate)
+  CSV (schema supplied, 17 columns parsed)            1.15s   (runs: 1.15, 1.42, 1.03)
+  Parquet (reads only the 4 needed columns)           0.37s   (runs: 0.51, 0.35, 0.37)
+
+F. Partition balance (rows per partition) after different strategies
+  repartition(8) round-robin                    min=113,024 max=113,026 max/mean=1.0
+  repartition(8, 'month') hash on skewed key    min= 74,600 max=279,600 max/mean=1.86
+
+G. Cores available to this machine: 1
+  master=local[1]                                     0.42s   (runs: 0.42, 0.36, 0.45)
+  master=local[4]                                     0.38s   (runs: 0.39, 0.38, 0.35)
+
+Saved outputs/parallel/results.json and benchmarks.png

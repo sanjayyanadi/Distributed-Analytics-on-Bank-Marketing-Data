@@ -1,0 +1,108 @@
+{
+  "LogisticRegression": {
+    "cv_pr_auc_mean": 0.3457,
+    "test_roc_auc": 0.738,
+    "test_pr_auc": 0.3358,
+    "accuracy": 0.7078,
+    "precision_yes": 0.2052,
+    "recall_yes": 0.5914,
+    "f1_yes": 0.3047,
+    "confusion": {
+      "TP": 55,
+      "FP": 213,
+      "FN": 38,
+      "TN": 553
+    },
+    "lift": {
+      "top10pct": {
+        "captured_pct": 38.7,
+        "lift": 3.91
+      },
+      "top20pct": {
+        "captured_pct": 51.6,
+        "lift": 2.59
+      },
+      "top30pct": {
+        "captured_pct": 57.0,
+        "lift": 1.9
+      }
+    },
+    "best_params": {
+      "regParam": 0.01,
+      "elasticNetParam": 0.5
+    },
+    "train_seconds": 63.4
+  },
+  "RandomForest": {
+    "cv_pr_auc_mean": 0.3217,
+    "test_roc_auc": 0.7619,
+    "test_pr_auc": 0.3344,
+    "accuracy": 0.787,
+    "precision_yes": 0.2816,
+    "recall_yes": 0.6237,
+    "f1_yes": 0.388,
+    "confusion": {
+      "TP": 58,
+      "FP": 148,
+      "FN": 35,
+      "TN": 618
+    },
+    "lift": {
+      "top10pct": {
+        "captured_pct": 36.6,
+        "lift": 3.69
+      },
+      "top20pct": {
+        "captured_pct": 58.1,
+        "lift": 2.92
+      },
+      "top30pct": {
+        "captured_pct": 64.5,
+        "lift": 2.16
+      }
+    },
+    "best_params": {
+      "numTrees": 50,
+      "maxDepth": 5
+    },
+    "train_seconds": 26.8
+  },
+  "GradientBoostedTrees": {
+    "cv_pr_auc_mean": 0.313,
+    "test_roc_auc": 0.755,
+    "test_pr_auc": 0.3471,
+    "accuracy": 0.7404,
+    "precision_yes": 0.2269,
+    "recall_yes": 0.5806,
+    "f1_yes": 0.3263,
+    "confusion": {
+      "TP": 54,
+      "FP": 184,
+      "FN": 39,
+      "TN": 582
+    },
+    "lift": {
+      "top10pct": {
+        "captured_pct": 36.6,
+        "lift": 3.69
+      },
+      "top20pct": {
+        "captured_pct": 51.6,
+        "lift": 2.59
+      },
+      "top30pct": {
+        "captured_pct": 62.4,
+        "lift": 2.08
+      }
+    },
+    "best_params": {
+      "maxDepth": 3,
+      "stepSize": 0.1
+    },
+    "train_seconds": 87.1
+  },
+  "Baseline_always_no": {
+    "accuracy": 0.8917,
+    "recall_yes": 0.0
+  }
+}

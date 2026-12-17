@@ -1,0 +1,8 @@
+feature,corr_with_y
+duration,0.401
+previous,0.117
+pdays,0.104
+campaign,-0.061
+age,0.045
+balance,0.018
+day,-0.011

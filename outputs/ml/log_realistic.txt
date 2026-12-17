@@ -1,0 +1,154 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+26/12/07 15:13:30 WARN Utils: Your hostname, vm, resolves to a loopback address: 127.0.0.1; using 192.0.2.2 instead (on interface eth0)
+26/12/07 15:13:30 WARN Utils: Set SPARK_LOCAL_IP if you need to bind to another address
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+26/12/07 15:13:31 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+
+VARIANT=realistic  train=3662  test=859
+  train: positives=428 (11.69%)
+  test: positives=93 (10.83%)
+  class weights: neg=0.566  pos=4.278
+
+[LogisticRegression] (63s)
+{
+  "cv_pr_auc_mean": 0.3457,
+  "test_roc_auc": 0.738,
+  "test_pr_auc": 0.3358,
+  "accuracy": 0.7078,
+  "precision_yes": 0.2052,
+  "recall_yes": 0.5914,
+  "f1_yes": 0.3047,
+  "confusion": {
+    "TP": 55,
+    "FP": 213,
+    "FN": 38,
+    "TN": 553
+  },
+  "lift": {
+    "top10pct": {
+      "captured_pct": 38.7,
+      "lift": 3.91
+    },
+    "top20pct": {
+      "captured_pct": 51.6,
+      "lift": 2.59
+    },
+    "top30pct": {
+      "captured_pct": 57.0,
+      "lift": 1.9
+    }
+  },
+  "best_params": {
+    "regParam": 0.01,
+    "elasticNetParam": 0.5
+  },
+  "train_seconds": 63.4
+}
+
+[RandomForest] (27s)
+{
+  "cv_pr_auc_mean": 0.3217,
+  "test_roc_auc": 0.7619,
+  "test_pr_auc": 0.3344,
+  "accuracy": 0.787,
+  "precision_yes": 0.2816,
+  "recall_yes": 0.6237,
+  "f1_yes": 0.388,
+  "confusion": {
+    "TP": 58,
+    "FP": 148,
+    "FN": 35,
+    "TN": 618
+  },
+  "lift": {
+    "top10pct": {
+      "captured_pct": 36.6,
+      "lift": 3.69
+    },
+    "top20pct": {
+      "captured_pct": 58.1,
+      "lift": 2.92
+    },
+    "top30pct": {
+      "captured_pct": 64.5,
+      "lift": 2.16
+    }
+  },
+  "best_params": {
+    "numTrees": 50,
+    "maxDepth": 5
+  },
+  "train_seconds": 26.8
+}
+
+[GradientBoostedTrees] (87s)
+{
+  "cv_pr_auc_mean": 0.313,
+  "test_roc_auc": 0.755,
+  "test_pr_auc": 0.3471,
+  "accuracy": 0.7404,
+  "precision_yes": 0.2269,
+  "recall_yes": 0.5806,
+  "f1_yes": 0.3263,
+  "confusion": {
+    "TP": 54,
+    "FP": 184,
+    "FN": 39,
+    "TN": 582
+  },
+  "lift": {
+    "top10pct": {
+      "captured_pct": 36.6,
+      "lift": 3.69
+    },
+    "top20pct": {
+      "captured_pct": 51.6,
+      "lift": 2.59
+    },
+    "top30pct": {
+      "captured_pct": 62.4,
+      "lift": 2.08
+    }
+  },
+  "best_params": {
+    "maxDepth": 3,
+    "stepSize": 0.1
+  },
+  "train_seconds": 87.1
+}
+
+Baseline 'always no' accuracy = 0.8917  <- why accuracy alone is misleading
+
+Top RandomForest importances:
+  poutcome_ohe_success         0.1400
+  contact_ohe_cellular         0.0737
+  balance_log                  0.0725
+  contact_ohe_unknown          0.0585
+  previous                     0.0546
+  pdays_clean                  0.0516
+  age                          0.0437
+  month_ohe_oct                0.0386
+  was_contacted_before         0.0378
+  poutcome_ohe_unknown         0.0378
+  day                          0.0355
+  month_ohe_may                0.0308
+
+Top Logistic Regression coefficients (standardised):
+  poutcome_ohe_success         +0.359
+  contact_ohe_unknown          -0.329
+  marital_ohe_married          -0.186
+  month_ohe_oct                +0.185
+  month_ohe_jan                -0.139
+  job_ohe_retired              +0.131
+  balance_log                  +0.121
+  poutcome_ohe_other           +0.121
+  contact_ohe_cellular         +0.120
+  month_ohe_mar                +0.100
+  month_ohe_jul                -0.085
+  campaign_log                 -0.073
+
+Best model by CV PR-AUC: LogisticRegression
+Saved deployable pipeline to outputs/ml/model/
