@@ -1,0 +1,6 @@
+pyspark>=4.0
+pandas
+numpy
+matplotlib
+pyarrow
+# Java 17 or 21 must be installed (tested with OpenJDK 21)
